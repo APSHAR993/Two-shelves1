@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two Shelves – English and Indian books</title>
+<meta name="claude:search" content="Online bookstore with two shelves: classic English-author books and Indian-author books. Browse covers, filter by shelf, add books to a cart and place an order with name and address. Looks like a small independent bookshop site.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{
+  --ink:#14213d; --paper:#f2f5fa; --card:#ffffff; --muted:#59627a; --line:#d5dbe8;
+  --marigold:#f2a900; --teal:#0e7c7b; --rani:#c2185b; --on-accent:#14213d;
+  --display:'Young Serif',Georgia,serif; --body:'Figtree',system-ui,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--ink:#eef1f8; --paper:#0f1626; --card:#18213a; --muted:#9aa4bd; --line:#2a3555; color-scheme:dark;}
+}
+:root[data-theme="dark"]{--ink:#eef1f8; --paper:#0f1626; --card:#18213a; --muted:#9aa4bd; --line:#2a3555; color-scheme:dark;}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.55}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,5vw,56px);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--display);font-size:1.4rem;text-decoration:none}
+nav{display:flex;gap:18px;align-items:center}
+nav a{text-decoration:none;font-weight:500}
+.cartbtn{background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:9px 18px;font:700 .95rem var(--body);cursor:pointer}
+/* hero: a shelf of spines */
+.hero{padding:clamp(32px,7vw,88px) clamp(16px,5vw,56px) 0;max-width:1200px;margin:0 auto}
+.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(2.4rem,7vw,5.4rem);line-height:1.02;margin:0 0 16px;max-width:13ch}
+.hero p{max-width:46ch;color:var(--muted);font-size:1.1rem;margin:0 0 28px}
+.cta{display:inline-block;background:var(--marigold);color:var(--on-accent);font-weight:700;padding:13px 24px;border-radius:999px;text-decoration:none}
+.shelf{display:flex;align-items:flex-end;gap:6px;margin-top:48px;padding:0 4px;border-bottom:14px solid var(--ink);min-height:230px;overflow-x:auto}
+.spine{flex:0 0 auto;width:clamp(34px,5vw,56px);border-radius:3px 3px 0 0;display:flex;align-items:center;justify-content:center;transform-origin:bottom center;transition:transform .25s}
+.spine:hover{transform:translateY(-14px) rotate(-3deg)}
+.spine span{writing-mode:vertical-rl;font-family:var(--display);font-size:.9rem;padding:10px 0;white-space:nowrap}
+/* catalogue */
+main{max-width:1200px;margin:0 auto;padding:0 clamp(16px,5vw,56px) 80px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:64px 0 8px;align-items:center}
+.bar h2{font-family:var(--display);font-weight:400;font-size:2rem;margin:0 auto 0 0}
+.chip{border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;font:500 .95rem var(--body);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.shelfhead{margin:40px 0 18px;padding-left:14px;border-left:6px solid var(--teal)}
+.shelfhead.in{border-color:var(--rani)}
+.shelfhead h3{font-family:var(--display);font-weight:400;font-size:1.5rem;margin:0}
+.shelfhead p{margin:2px 0 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:28px 22px}
+.book{display:flex;flex-direction:column}
+.cover{aspect-ratio:2/3;border-radius:4px 10px 10px 4px;padding:18px 16px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 8px 0 0 rgba(0,0,0,.18),0 8px 22px rgba(10,15,40,.22)}
+.cover b{font-family:var(--display);font-weight:400;font-size:1.45rem;line-height:1.1}
+.cover i{font-style:normal;font-size:.85rem;font-weight:500}
+.art{width:100%;flex:1 1 auto;min-height:0;margin:8px 0}
+.meta{margin:12px 0 10px}
+.meta strong{display:block}
+.meta small{color:var(--muted)}
+.row{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
+.price{font-weight:700;font-size:1.1rem}
+.add{background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:9px 14px;font:700 .9rem var(--body);cursor:pointer}
+.add:active{transform:scale(.96)}
+.cover[data-open],.meta[data-open]{cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(5,10,25,.6);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.sheet{background:var(--card);border-radius:14px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:24px;display:grid;grid-template-columns:200px 1fr;gap:24px;position:relative}
+.sheet .cover{align-self:start}
+.sheet h2{font-family:var(--display);font-weight:400;font-size:2rem;line-height:1.1;margin:0 0 4px}
+.sheet .by{color:var(--muted);margin:0 0 14px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.facts li{border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.sheet h4{margin:16px 0 4px;font-size:1rem}
+.sheet p{margin:0 0 8px;max-width:60ch}
+.sheet .src{color:var(--muted);font-size:.8rem}
+.sheet .x{position:absolute;top:8px;right:12px}
+@media (max-width:560px){.sheet{grid-template-columns:1fr}.sheet .cover{max-width:180px}}
+.offers{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:center;background:var(--marigold);color:#14213d;padding:10px 16px;font-weight:500;font-size:.95rem}
+.ln{display:flex;justify-content:space-between;padding:3px 0}
+.hint{color:var(--teal);font-size:.85rem;margin:2px 0 6px}
+.coupon{display:flex;gap:8px;margin:8px 0 2px}
+.coupon input{flex:1;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:1rem var(--body);text-transform:uppercase}
+.coupon button{border:1.5px solid var(--ink);background:none;color:var(--ink);border-radius:8px;padding:0 16px;font:700 .9rem var(--body);cursor:pointer}
+.cm{font-size:.85rem;color:var(--teal);min-height:1.2em;margin-bottom:8px}
+.pay{border:1.5px solid var(--line);border-radius:10px;margin:0 0 10px;padding:8px 12px}
+.pay legend{font-weight:700;padding:0 6px}
+.pay label{display:block;padding:5px 0;font-size:.92rem}
+.pay .off{color:var(--muted)}
+.done small{color:var(--muted)}
+.qr{background:#fff;padding:12px;border-radius:10px;display:inline-block;margin:6px 0}
+/* cart */
+.scrim{position:fixed;inset:0;background:rgba(5,10,25,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+aside{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--card);z-index:21;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:-10px 0 30px rgba(0,0,0,.25)}
+aside.on{transform:none}
+aside{overflow-y:auto}
+.items{flex:none;overflow:visible}
+.place{position:sticky;bottom:0;box-shadow:0 -10px 10px -2px var(--card)}
+aside h2{font-family:var(--display);font-weight:400;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.x{background:none;border:0;color:var(--ink);font-size:1.6rem;cursor:pointer}
+.items{flex:1;overflow:auto}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.dot{width:14px;height:38px;border-radius:2px;flex:none}
+.item div.t{flex:1}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer;font-weight:700}
+.empty{color:var(--muted);padding:24px 0}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:1.15rem;padding:14px 0}
+.field{display:block;margin-bottom:10px;font-size:.9rem;font-weight:500}
+.field input,.field textarea{width:100%;margin-top:4px;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:1rem var(--body)}
+.place{width:100%;background:var(--marigold);color:var(--on-accent);border:0;border-radius:10px;padding:14px;font:700 1rem var(--body);cursor:pointer}
+.place:disabled{opacity:.45;cursor:not-allowed}
+.err{color:var(--rani);font-size:.9rem;min-height:1.2em;margin:4px 0}
+.done{text-align:center;padding:40px 0}
+.done h3{font-family:var(--display);font-weight:400;font-size:1.6rem}
+footer{border-top:1px solid var(--line);padding:28px clamp(16px,5vw,56px);color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#top">Two Shelves</a>
+  <nav><a href="#shop">Shop</a><button class="cartbtn" id="open">Cart (<span id="count">0</span>)</button></nav>
+</header>
+
+<div class="offers"><span>Free delivery above ₹499</span><span>Code READ10 gives 10% off</span><span>Pay by UPI and get 5% off, up to ₹100</span><span>Code TWOSHELVES gives ₹100 off when you buy from both shelves</span></div>
+<section class="hero" id="top">
+  <h1>Books from two shelves.</h1>
+  <p>Classics by English authors on one side, stories by Indian authors on the other. Pick what you want and order in a minute.</p>
+  <a class="cta" href="#shop">Browse books</a>
+  <div class="shelf" id="spines" aria-hidden="true"></div>
+</section>
+
+<main id="shop">
+  <div class="bar">
+    <h2>All books (24)</h2>
+    <button class="chip" data-f="all" aria-pressed="true">Everything</button>
+    <button class="chip" data-f="en" aria-pressed="false">English authors</button>
+    <button class="chip" data-f="in" aria-pressed="false">Indian authors</button>
+  </div>
+  <div id="catalogue"></div>
+</main>
+
+<footer>Prices are sample prices in rupees. Replace them with your own before you sell.</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Book details"><div class="sheet" id="sheet"></div></div>
+<div class="scrim" id="scrim"></div>
+<aside id="cart" aria-label="Your cart" aria-hidden="true">
+  <h2>Your order <button class="x" id="close" aria-label="Close cart">×</button></h2>
+  <div class="items" id="items"></div>
+  <div id="checkout">
+    <div id="summary"></div>
+    <div class="coupon"><input id="cc" placeholder="Coupon code" aria-label="Coupon code"><button type="button" id="ca">Apply</button></div>
+    <div class="cm" id="cm" role="status"></div>
+    <form id="f" novalidate>
+      <label class="field">Full name<input id="n" autocomplete="name"></label>
+      <label class="field">Phone number<input id="p" type="tel" autocomplete="tel"></label>
+      <label class="field">Delivery address<textarea id="a" rows="2" autocomplete="street-address"></textarea></label>
+      <fieldset class="pay"><legend>Payment method</legend>
+        <label><input type="radio" name="pm" value="upi" checked> UPI (Google Pay, PhonePe, Paytm): 5% off</label>
+        <label><input type="radio" name="pm" value="cod"> Cash on delivery</label>
+        <label class="off"><input type="radio" disabled> Card and net banking: not available yet</label>
+      </fieldset>
+      <div class="err" id="err" role="alert"></div>
+      <button class="place" id="place" type="submit" disabled>Place order</button>
+    </form>
+  </div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+var BOOKS=[
+{id:1,s:'en',t:'Pride and Prejudice',a:'Jane Austen',p:299,bg:'#1d3f72',fg:'#f7e7b4'},
+{id:2,s:'en',t:'Nineteen Eighty-Four',a:'George Orwell',p:279,bg:'#b3262e',fg:'#fff1e0'},
+{id:3,s:'en',t:'The Great Gatsby',a:'F. Scott Fitzgerald',p:249,bg:'#0e5a52',fg:'#f2d98d'},
+{id:4,s:'en',t:'Frankenstein',a:'Mary Shelley',p:259,bg:'#2c2f3a',fg:'#a7e3c4'},
+{id:5,s:'en',t:'Great Expectations',a:'Charles Dickens',p:329,bg:'#6b3f86',fg:'#fde8ff'},
+{id:6,s:'en',t:'Brave New World',a:'Aldous Huxley',p:289,bg:'#e8dca8',fg:'#23305a'},
+{id:7,s:'in',t:'The God of Small Things',a:'Arundhati Roy',p:399,bg:'#c2185b',fg:'#ffeef5'},
+{id:8,s:'in',t:'Train to Pakistan',a:'Khushwant Singh',p:299,bg:'#f2a900',fg:'#2a1a00'},
+{id:9,s:'in',t:'Malgudi Days',a:'R. K. Narayan',p:249,bg:'#2f7d3e',fg:'#f0ffe0'},
+{id:10,s:'in',t:'The White Tiger',a:'Aravind Adiga',p:349,bg:'#16171d',fg:'#f2a900'},
+{id:11,s:'in',t:'Gitanjali',a:'Rabindranath Tagore',p:199,bg:'#0e7c7b',fg:'#fff6d6'},
+{id:12,s:'in',t:'Midnight’s Children',a:'Salman Rushdie',p:449,bg:'#e4572e',fg:'#fff4e8'}
+];
+BOOKS.push(
+{id:13,s:'en',t:'Jane Eyre',a:'Charlotte Brontë',p:299,bg:'#7a1f2b',fg:'#ffe9d6'},
+{id:14,s:'en',t:'Wuthering Heights',a:'Emily Brontë',p:279,bg:'#3b4a3a',fg:'#e9f0d0'},
+{id:15,s:'en',t:'Dracula',a:'Bram Stoker',p:319,bg:'#101018',fg:'#e0314b'},
+{id:16,s:'en',t:'The Picture of Dorian Gray',a:'Oscar Wilde',p:259,bg:'#d4a017',fg:'#2b1d00'},
+{id:17,s:'en',t:'Animal Farm',a:'George Orwell',p:199,bg:'#5a8f3c',fg:'#fffbe0'},
+{id:18,s:'en',t:'Lord of the Flies',a:'William Golding',p:269,bg:'#e07b1f',fg:'#1a1200'},
+{id:19,s:'in',t:'Godaan',a:'Premchand',p:249,bg:'#8a3b12',fg:'#ffe8c2'},
+{id:20,s:'in',t:'The Guide',a:'R. K. Narayan',p:279,bg:'#2d5d8a',fg:'#fff3c9'},
+{id:21,s:'in',t:'A Suitable Boy',a:'Vikram Seth',p:599,bg:'#a3265f',fg:'#ffe6f0'},
+{id:22,s:'in',t:'The Shadow Lines',a:'Amitav Ghosh',p:349,bg:'#24424f',fg:'#f6d58e'},
+{id:23,s:'in',t:'Wings of Fire',a:'A. P. J. Abdul Kalam',p:299,bg:'#f26b21',fg:'#fff'},
+{id:24,s:'in',t:'Five Point Someone',a:'Chetan Bhagat',p:199,bg:'#00a1a7',fg:'#06262a'}
+);
+var INFO={
+1:['1813','Classic romance','Elizabeth Bennet, quick-witted and one of five sisters, clashes with the proud Mr Darcy while her family hopes for good marriages.','Jane Austen (1775–1817) wrote six novels about class, money and marriage in Regency England.'],
+2:['1949','Dystopian fiction','Winston Smith lives under a regime that watches everyone and rewrites the past, and he risks everything to think for himself.','George Orwell (1903–1950) was a British novelist and essayist known for sharp writing on power and truth.'],
+3:['1925','Classic American fiction','Narrator Nick Carraway watches his rich neighbour Jay Gatsby chase a lost love on Jazz Age Long Island.','F. Scott Fitzgerald (1896–1940) was an American writer who chronicled the 1920s.'],
+4:['1818','Gothic science fiction','A young scientist builds a living creature, then abandons it, and both pay for that choice.','Mary Shelley (1797–1851) began this novel when she was 18.'],
+5:['1861','Coming-of-age classic','Orphan Pip receives money from an unknown benefactor and learns what he has overlooked in himself and in the people who loved him.','Charles Dickens (1812–1870) was the most popular English novelist of his time.'],
+6:['1932','Dystopian fiction','A future society keeps people content with engineered birth, conditioning and drugs, until an outsider asks what that costs.','Aldous Huxley (1894–1963) was an English writer and thinker.'],
+7:['1997','Literary fiction · Booker Prize 1997','Twins Rahel and Estha, growing up in Kerala, live through a family tragedy that shapes their lives, told across time.','Arundhati Roy (born 1961) is an Indian novelist and activist. This was her debut novel.'],
+8:['1956','Historical fiction','In the summer of 1947 a quiet Punjab border village is pulled into Partition violence, and a Sikh boy and a Muslim girl are caught in it.','Khushwant Singh (1915–2014) was an Indian novelist, journalist and historian.'],
+9:['1943','Short stories','Stories set in Malgudi, a small fictional town in South India, full of ordinary people and gentle humour.','R. K. Narayan (1906–2001) was among the most widely read Indian authors writing in English.'],
+10:['2008','Literary fiction · Booker Prize 2008','Balram, a driver from a poor village, writes letters explaining how he escaped poverty in India through cunning and crime.','Aravind Adiga (born 1974) is an Indian-born novelist. This was his debut novel.'],
+11:['1910 (English 1912)','Poetry','Devotional poems on love, loss and the divine. Tagore won the 1913 Nobel Prize in Literature, the first for a non-European.','Rabindranath Tagore (1861–1941) was a Bengali poet, writer and composer.'],
+12:['1981','Magical realism · Booker Prize 1981','Saleem Sinai, born at the moment of India’s independence, is linked to a thousand other children born in that hour.','Salman Rushdie (born 1947) is a British-Indian novelist born in Bombay.'],
+13:['1847','Classic romance','An orphaned governess falls for her employer Mr Rochester, and a secret in his house tests her independence.','Charlotte Brontë (1816–1855) first published under the name Currer Bell.'],
+14:['1847','Gothic classic','On the Yorkshire moors, Heathcliff’s love and revenge ruin two families over a generation.','Emily Brontë (1818–1848) wrote only one novel.'],
+15:['1897','Gothic horror','Told through letters and diary entries, a group of friends hunt a vampire count who has moved from Transylvania to England.','Bram Stoker (1847–1912) was an Irish writer.'],
+16:['1890 (book 1891)','Gothic fiction','A young man stays beautiful while a hidden portrait takes on the marks of his sins.','Oscar Wilde (1854–1900) was an Irish writer and wit. This is his only novel.'],
+17:['1945','Political satire','Farm animals overthrow their owner, then watch their new leaders become what they fought against.','George Orwell (1903–1950) also wrote Nineteen Eighty-Four.'],
+18:['1954','Allegorical fiction','Boys stranded on an island try to govern themselves, and order slips into fear and cruelty.','William Golding (1911–1993) won the 1983 Nobel Prize in Literature.'],
+19:['1936 (Hindi)','Hindi classic','Hori, a poor farmer in rural Uttar Pradesh, longs to own a cow while debt and caste pressure wear him down.','Premchand (1880–1936) is regarded as a master of modern Hindi and Urdu fiction.'],
+20:['1958','Literary fiction','Raju, a tourist guide in Malgudi, goes from prison to being mistaken for a holy man.','R. K. Narayan (1906–2001) set most of his fiction in the town of Malgudi.'],
+21:['1993','Epic family novel','Four families in post-Partition India, and Mrs Rupa Mehra’s search for a husband for her daughter Lata. One of the longest single-volume novels in English.','Vikram Seth (born 1952) is an Indian novelist and poet.'],
+22:['1988','Literary fiction','A narrator in Calcutta pieces together family memories from 1939 to the 1970s and asks what borders really divide.','Amitav Ghosh (born 1956) is an Indian novelist born in Kolkata.'],
+23:['1999','Autobiography','Missile scientist and later President of India, Kalam describes growing up in Rameswaram and his work in space and defence research.','A. P. J. Abdul Kalam (1931–2015) wrote this with Arun Tiwari.'],
+24:['2004','Campus fiction','Three friends at an elite engineering institute clash with rigid grading and strict professors.','Chetan Bhagat (born 1974) is an Indian author of popular fiction.']
+};
+function showBook(id){
+  var b=byId(id),i=INFO[id];
+  $('sheet').innerHTML='<button class="x" id="mclose" aria-label="Close details">×</button>'+
+  '<div class="cover" style="background:'+b.bg+';color:'+b.fg+'"><b>'+b.t+'</b>'+art(b.id)+'<i>'+b.a+'</i></div>'+
+  '<div><h2>'+b.t+'</h2><p class="by">by '+b.a+'</p>'+
+  '<ul class="facts"><li>First published '+i[0]+'</li><li>'+i[1]+'</li><li>'+(b.s==='in'?'Indian author':'English author')+'</li></ul>'+
+  '<h4>About the book</h4><p>'+i[2]+'</p><h4>About the author</h4><p>'+i[3]+'</p>'+
+  '<div class="row"><span class="price">'+money(b.p)+'</span><button class="add" data-id="'+b.id+'">Add to cart</button></div>'+
+  '<p class="src">Details summarised from public book listings and reference sites.</p></div>';
+  $('modal').classList.add('on');$('mclose').focus();
+}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===$('modal')||e.target.id==='mclose')$('modal').classList.remove('on')});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')$('modal').classList.remove('on');
+  if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.open)showBook(e.target.dataset.open);
+});
+var cart={},filter='all',placed=false;
+var $=function(i){return document.getElementById(i)};
+var money=function(n){return '₹'+n.toLocaleString('en-IN')};
+var byId=function(id){return BOOKS.filter(function(b){return b.id==id})[0]};
+
+$('spines').innerHTML=BOOKS.map(function(b,i){
+  var h=120+((i*37)%90);
+  return '<div class="spine" style="height:'+h+'px;background:'+b.bg+';color:'+b.fg+'"><span>'+b.t+'</span></div>';
+}).join('');
+
+var ART={
+1:`<path d='M20 30 50 8l30 22M26 28v26h48V28'/><path d='M44 54V40h12v14M32 36h6v6h-6zM62 36h6v6h-6z'/>`,
+2:`<path d='M8 30C24 8 76 8 92 30 76 52 24 52 8 30z'/><circle cx='50' cy='30' r='11' fill='currentColor'/>`,
+3:`<path d='M50 52V8M50 52 20 14M50 52 80 14M50 52 8 30M50 52 92 30M8 56h84'/><circle cx='50' cy='52' r='6' fill='currentColor'/>`,
+4:`<path d='M56 4 28 34h20L40 56 74 24H54z' fill='currentColor' stroke='none'/>`,
+5:`<circle cx='50' cy='30' r='24'/><path d='M50 14v16l11 7'/>`,
+6:`<path d='M22 8v34a8 8 0 0 0 16 0V8zM42 8v34a8 8 0 0 0 16 0V8zM62 8v34a8 8 0 0 0 16 0V8zM22 34h16M42 28h16M62 38h16'/>`,
+7:`<path d='M6 40q11-10 22 0t22 0 22 0 22 0M6 50q11-10 22 0t22 0 22 0 22 0'/><circle cx='72' cy='16' r='9' fill='currentColor' stroke='none'/>`,
+8:`<path d='M12 18h50v24H12zM62 26h14l12 10v6H62zM6 52h88'/><circle cx='26' cy='46' r='5' fill='currentColor'/><circle cx='48' cy='46' r='5' fill='currentColor'/><circle cx='76' cy='46' r='5' fill='currentColor'/>`,
+9:`<path d='M50 56C50 40 52 26 56 16M56 16C44 8 30 12 24 22M56 16C48 4 62 2 74 10M56 16c12-2 22 6 24 16M56 16C46 18 38 26 38 36M8 56h84'/>`,
+10:`<path d='M14 6l14 48M32 4l12 52M54 4l-2 52M72 6 62 54M90 10 76 52' stroke-width='5'/>`,
+11:`<path d='M50 50C36 44 34 26 50 10 66 26 64 44 50 50zM50 50C34 50 20 40 18 26 32 26 44 34 50 50zM50 50C66 50 80 40 82 26 68 26 56 34 50 50zM12 54h76'/>`,
+12:`<path d='M62 8a24 24 0 1 0 0 44 19 19 0 1 1 0-44z' fill='currentColor' stroke='none'/><circle cx='78' cy='18' r='2.5' fill='currentColor'/><circle cx='86' cy='34' r='2' fill='currentColor'/><circle cx='74' cy='46' r='2.5' fill='currentColor'/>`,
+13:`<path d='M42 24h16v30H42zM38 54h24M50 20v4'/><path d='M50 4c8 8 8 14 0 16-8-2-8-8 0-16z' fill='currentColor'/>`,
+14:`<path d='M4 54Q40 36 96 54M42 46V22M42 32l-12-8M42 26l16-8M42 38l14-4M42 22l-6-12'/><circle cx='78' cy='14' r='7' fill='currentColor' stroke='none'/>`,
+15:`<path d='M50 24 44 12v12C36 14 22 12 6 16c6 6 6 14 4 22 8-6 16-4 22 4 4-6 12-8 18-2 6-6 14-4 18 2 6-8 14-10 22-4-2-8-2-16 4-22-16-4-30-2-38 8l-6 12z' fill='currentColor' stroke='none'/>`,
+16:`<rect x='28' y='4' width='44' height='52' rx='2'/><rect x='34' y='10' width='32' height='40'/><ellipse cx='50' cy='26' rx='8' ry='10'/><path d='M38 50c2-8 22-8 24 0'/>`,
+17:`<circle cx='50' cy='32' r='20'/><path d='M34 16 28 4l14 6zM66 16 72 4 58 10z' fill='currentColor'/><ellipse cx='50' cy='38' rx='9' ry='7'/><circle cx='46' cy='38' r='1.5' fill='currentColor'/><circle cx='54' cy='38' r='1.5' fill='currentColor'/><circle cx='42' cy='26' r='2' fill='currentColor'/><circle cx='58' cy='26' r='2' fill='currentColor'/>`,
+18:`<path d='M20 44C20 22 44 10 68 16c10 2 16 10 12 18-4 10-20 12-30 6-8-6-6-16 4-16 6 0 8 6 4 8M12 54h76'/>`,
+19:`<path d='M18 22h46v18H18zM64 22l14-8v14l-10 8M26 40v12M56 40v12M78 14l6-8M18 24l-8 6'/><circle cx='73' cy='20' r='1.5' fill='currentColor'/>`,
+20:`<path d='M14 54h72M20 54V44h60v10M28 44V34h44v10M36 34V24h28v10M43 24V14h14v10M50 14V6M44 54v-6h12v6'/>`,
+21:`<circle cx='40' cy='24' r='14'/><circle cx='60' cy='24' r='14'/><circle cx='14' cy='52' r='3' fill='currentColor'/><circle cx='26' cy='54' r='3' fill='currentColor'/><circle cx='38' cy='52' r='3' fill='currentColor'/><circle cx='50' cy='54' r='3' fill='currentColor'/><circle cx='62' cy='52' r='3' fill='currentColor'/><circle cx='74' cy='54' r='3' fill='currentColor'/><circle cx='86' cy='52' r='3' fill='currentColor'/>`,
+22:`<path d='M8 8 92 52M8 52 92 8M50 4v52' stroke-dasharray='4 5'/><circle cx='14' cy='14' r='5' fill='currentColor'/><circle cx='86' cy='46' r='5' fill='currentColor'/>`,
+23:`<path d='M50 4c10 10 12 24 8 34H42C38 28 40 14 50 4zM42 38l-8 8 10-2zM58 38l8 8-10-2z'/><circle cx='50' cy='22' r='4'/><path d='M50 42c-4 6-4 10 0 14 4-4 4-8 0-14z' fill='currentColor'/>`,
+24:`<path d='M50 8 8 24l42 16 42-16zM24 32v14c8 8 44 8 52 0V32M92 24v22'/>`
+};
+function art(id){return `<svg class='art' viewBox='0 0 100 60' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>`+(ART[id]||'')+`</svg>`}
+function card(b){
+  return '<div class="book"><div class="cover" data-open="'+b.id+'" tabindex="0" role="button" style="background:'+b.bg+';color:'+b.fg+'"><b>'+b.t+'</b>'+art(b.id)+'<i>'+b.a+'</i></div>'+
+  '<div class="meta" data-open="'+b.id+'"><strong>'+b.t+'</strong><small>'+b.a+'</small></div>'+
+  '<div class="row"><span class="price">'+money(b.p)+'</span><button class="add" data-id="'+b.id+'">Add to cart</button></div></div>';
+}
+function shelf(key,title,sub,cls){
+  var list=BOOKS.filter(function(b){return b.s===key});
+  return '<div class="shelfhead '+cls+'"><h3>'+title+'</h3><p>'+sub+'</p></div><div class="grid">'+list.map(card).join('')+'</div>';
+}
+function renderCat(){
+  var h='';
+  if(filter!=='in')h+=shelf('en','English authors','Novels that shaped modern reading.','');
+  if(filter!=='en')h+=shelf('in','Indian authors','Stories from across the subcontinent.','in');
+  $('catalogue').innerHTML=h;
+}
+var UPI_ID='yourshop@upi',coupon='',pay='upi';
+function calc(){
+  var sub=0,en=0,inn=0;
+  Object.keys(cart).forEach(function(i){var b=byId(i);sub+=cart[i]*b.p;if(b.s==='en')en++;else inn++});
+  var d=0;
+  if(coupon==='READ10')d=Math.round(sub*0.1);
+  else if(coupon==='TWOSHELVES'&&en&&inn&&sub>=600)d=100;
+  var upi=pay==='upi'&&sub>0?Math.min(100,Math.round((sub-d)*0.05)):0;
+  var ship=sub===0||sub-d>=499?0:40;
+  return {sub:sub,d:d,upi:upi,ship:ship,total:sub-d-upi+ship};
+}
+$('ca').onclick=function(){
+  var v=$('cc').value.trim().toUpperCase(),m=$('cm'),c0=calc(),en=0,inn=0;
+  Object.keys(cart).forEach(function(i){if(byId(i).s==='en')en++;else inn++});
+  if(!v){coupon='';m.textContent=''}
+  else if(v==='READ10'){coupon=v;m.textContent='READ10 applied: 10% off.'}
+  else if(v==='TWOSHELVES'){
+    if(en&&inn&&c0.sub>=600){coupon=v;m.textContent='TWOSHELVES applied: ₹100 off.'}
+    else{coupon='';m.textContent='TWOSHELVES needs one English and one Indian author book, and at least ₹600 in your cart.'}
+  }else{coupon='';m.textContent='This code is not valid. Try READ10 or TWOSHELVES.'}
+  renderCart();
+};
+document.querySelectorAll('input[name=pm]').forEach(function(r){r.onchange=function(){pay=r.value;renderCart()}});
+function renderCart(){
+  var ids=Object.keys(cart),n=0,sum=0;
+  ids.forEach(function(i){n+=cart[i];sum+=cart[i]*byId(i).p});
+  $('count').textContent=n;
+  var c=calc(),s='<div class="ln"><span>Subtotal</span><span>'+money(c.sub)+'</span></div>';
+  if(c.d)s+='<div class="ln"><span>Coupon '+coupon+'</span><span>−'+money(c.d)+'</span></div>';
+  if(c.upi)s+='<div class="ln"><span>UPI offer</span><span>−'+money(c.upi)+'</span></div>';
+  s+='<div class="ln"><span>Delivery</span><span>'+(c.sub?(c.ship?money(c.ship):'Free'):'–')+'</span></div>';
+  if(c.sub&&c.ship)s+='<p class="hint">Add '+money(499-(c.sub-c.d))+' more for free delivery.</p>';
+  s+='<div class="total"><span>Total</span><span>'+money(c.total)+'</span></div>';
+  $('summary').innerHTML=s;
+  $('place').disabled=n===0;
+  $('place').textContent=n?'Place order – '+money(c.total):'Place order';
+  if(placed)return;
+  $('items').innerHTML=ids.length?ids.map(function(i){
+    var b=byId(i);
+    return '<div class="item"><span class="dot" style="background:'+b.bg+'"></span><div class="t"><strong>'+b.t+'</strong><br><small>'+money(b.p)+'</small></div>'+
+    '<div class="qty"><button data-d="-1" data-id="'+i+'" aria-label="Remove one">−</button><span>'+cart[i]+'</span><button data-d="1" data-id="'+i+'" aria-label="Add one">+</button></div></div>';
+  }).join(''):'<div class="empty">Your cart is empty. Add a book from the shelves.</div>';
+}
+function openCart(on){
+  $('cart').classList.toggle('on',on);$('scrim').classList.toggle('on',on);
+  $('cart').setAttribute('aria-hidden',on?'false':'true');
+}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var o=t.closest&&t.closest('[data-open]');
+  if(o){showBook(o.dataset.open);return}
+  if(t.classList.contains('add')){var id=t.dataset.id;cart[id]=(cart[id]||0)+1;
+    if(placed){resetCart()}
+    renderCart();t.textContent='Added';setTimeout(function(){t.textContent='Add to cart'},900);}
+  else if(t.dataset.d){var k=t.dataset.id;cart[k]+=+t.dataset.d;if(cart[k]<1)delete cart[k];renderCart();}
+  else if(t.dataset.f){filter=t.dataset.f;
+    document.querySelectorAll('.chip').forEach(function(c){c.setAttribute('aria-pressed',c===t?'true':'false')});renderCat();}
+});
+function resetCart(){placed=false;$('checkout').style.display='';}
+$('open').onclick=function(){openCart(true)};
+$('close').onclick=$('scrim').onclick=function(){openCart(false)};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')openCart(false)});
+$('f').addEventListener('submit',function(e){
+  e.preventDefault();
+  var n=$('n').value.trim(),p=$('p').value.trim(),a=$('a').value.trim();
+  if(!n||!/^[0-9+\s-]{8,15}$/.test(p)||a.length<8){$('err').textContent='Enter your name, a valid phone number and your full delivery address.';return}
+  $('err').textContent='';
+  var c=calc(),cnt=0,ref='TS'+String(Date.now()).slice(-6);
+  Object.keys(cart).forEach(function(i){cnt+=cart[i]});
+  placed=true;cart={};coupon='';
+  $('checkout').style.display='none';
+  var h='<div class="done"><h3>Order placed</h3><p>Thank you, '+n.replace(/[<>&]/g,'')+'. Order '+ref+': '+cnt+' book'+(cnt>1?'s':'')+', '+money(c.total)+'.</p>';
+  if(pay==='upi')h+='<p>Pay '+money(c.total)+' by UPI to complete your order.</p><a class="cta" href="upi://pay?pa='+UPI_ID+'&amp;pn=Two%20Shelves&amp;am='+c.total+'&amp;cu=INR&amp;tn='+ref+'">Pay with UPI app</a><div id="qr" class="qr"></div><p><small>Scan this code with any UPI app to pay '+money(c.total)+', or pay to UPI ID <b>'+UPI_ID+'</b> and quote '+ref+'.</small></p>';
+  else h+='<p>Pay '+money(c.total)+' in cash when the books arrive. We will call you to confirm.</p>';
+  $('items').innerHTML=h+'</div>';
+  if(pay==='upi'&&window.QRCode){new QRCode($('qr'),{text:'upi://pay?pa='+UPI_ID+'&pn=Two%20Shelves&am='+c.total+'&cu=INR&tn='+ref,width:190,height:190,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}
+  $('count').textContent=0;
+});
+renderCat();renderCart();
+</script>
+</body>
+</html>
